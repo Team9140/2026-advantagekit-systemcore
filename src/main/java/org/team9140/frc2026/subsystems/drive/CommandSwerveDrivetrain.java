@@ -1,7 +1,7 @@
 package org.team9140.frc2026.subsystems.drive;
 
-import static edu.wpi.first.units.Units.Second;
-import static edu.wpi.first.units.Units.Volts;
+import static org.wpilib.units.Units.Second;
+import static org.wpilib.units.Units.Volts;
 
 import java.util.Optional;
 import java.util.function.DoubleSupplier;
@@ -20,21 +20,21 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.utility.PhoenixPIDController;
 
 import choreo.trajectory.SwerveSample;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.smartdashboard.Field2d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.filter.Debouncer.DebounceType;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.smartdashboard.Field2d;
+import org.wpilib.smartdashboard.SmartDashboard;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command2.button.Trigger;
+import org.wpilib.command2.sysid.SysIdRoutine;
 
 public class CommandSwerveDrivetrain extends SubsystemBase{
     private SwerveDriveIO drivetrain;
@@ -216,7 +216,7 @@ public class CommandSwerveDrivetrain extends SubsystemBase{
         return getDrivetrainPose().getRotation();
     }
 
-    public ChassisSpeeds getDrivetrainSpeeds() {
+    public ChassisVelocities getDrivetrainSpeeds() {
         return inputs.Speeds;
     }
 
@@ -245,7 +245,7 @@ public class CommandSwerveDrivetrain extends SubsystemBase{
                 startTime = Utils.getSystemTimeSeconds();
             }
 
-            if (Optional.of(Alliance.Red).equals(Util.getAlliance())) {
+            if (Optional.of(Alliance.RED).equals(Util.getAlliance())) {
                 vX = -1 * vX;
                 vY = -1 * vY;
             }

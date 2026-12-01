@@ -5,25 +5,29 @@ import java.util.function.Supplier;
 
 import com.ctre.phoenix6.StatusCode;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.DriverStation;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.Units;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
 
 public class Util {
     private final static double EPSILON = 0.00000001;
 
-    private static DriverStation.Alliance alliance = null;
+    private static Alliance alliance = null;
 
     public static final Rotation2d NOROTATION = new Rotation2d();
 
     public static void updateAlliance() {
-        alliance = DriverStation.getAlliance().orElse(null);
+        alliance = MatchState.getAlliance().orElse(null);
     }
 
-    public static Optional<DriverStation.Alliance> getAlliance() {
+    public static Optional<Alliance> getAlliance() {
         if (alliance == null) updateAlliance();
         return Optional.ofNullable(alliance);
     }
@@ -47,10 +51,10 @@ public class Util {
         return transValid && rotValid;
     }
 
-    public static boolean epsilonEquals(ChassisSpeeds a, ChassisSpeeds b) {
-        return epsilonEquals(a.omegaRadiansPerSecond, b.omegaRadiansPerSecond, ROTATION_E) &&
-               epsilonEquals(a.vxMetersPerSecond, b.vxMetersPerSecond, TRANSLATION_E) &&
-               epsilonEquals(a.vyMetersPerSecond, b.vyMetersPerSecond, TRANSLATION_E);
+    public static boolean epsilonEquals(ChassisVelocities a, ChassisVelocities b) {
+        return epsilonEquals(a.omega, b.omega, ROTATION_E) &&
+               epsilonEquals(a.vx, b.vx, TRANSLATION_E) &&
+               epsilonEquals(a.vy, b.vy, TRANSLATION_E);
     }
 
     public static boolean rotationEpsilonEquals(Rotation2d a, Rotation2d b, double epsilon) {

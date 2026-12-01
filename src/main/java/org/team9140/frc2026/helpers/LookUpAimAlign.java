@@ -7,14 +7,18 @@ import org.team9140.frc2026.FieldConstants;
 import org.team9140.frc2026.Constants.Turret;
 import org.team9140.lib.Util;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.DriverStation;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.interpolation.InterpolatingDoubleTreeMap;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.Units;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
 
 public class LookUpAimAlign {
     /*
@@ -103,17 +107,17 @@ public class LookUpAimAlign {
         hoodAngleFromDistancePassing.put(1.0, 42.0);
     }
 
-    public static Translation2d getEffectivePose(Pose2d robotPose, Translation2d goalPose, ChassisSpeeds robotSpeed,
+    public static Translation2d getEffectivePose(Pose2d robotPose, Translation2d goalPose, ChassisVelocities robotSpeed,
             boolean isPassing) {
-        robotSpeed = ChassisSpeeds.fromRobotRelativeSpeeds(robotSpeed, robotPose.getRotation());
+        robotSpeed = ChassisVelocities.fromRobotRelativeSpeeds(robotSpeed, robotPose.getRotation());
         Translation2d robotVelocity = new Translation2d(
                 Turret.POSITION_TO_ROBOT.getX(),
                 Turret.POSITION_TO_ROBOT.getY());
         robotVelocity = robotVelocity.rotateBy(robotPose.getRotation().plus(new Rotation2d(Math.PI / 2)))
-                .times(-robotSpeed.omegaRadiansPerSecond);
+                .times(-robotSpeed.omega);
         robotVelocity = robotVelocity.plus(new Translation2d(
-                robotSpeed.vxMetersPerSecond,
-                robotSpeed.vyMetersPerSecond));
+                robotSpeed.vx,
+                robotSpeed.vy));
 
         InterpolatingDoubleTreeMap airtimeLookup = isPassing ? airtimeFromDistancePassing : airtimeFromDistanceShooting;
 
@@ -158,13 +162,13 @@ public class LookUpAimAlign {
         double rx = robotPose.getX();
         double ry = robotPose.getY();
         Pose2d position;
-        if (Optional.of(DriverStation.Alliance.Red).equals(Util.getAlliance())
+        if (Optional.of(Alliance.RED).equals(Util.getAlliance())
                 && rx > FieldConstants.Lines.RED_ALLIANCE_ZONE) {
             position = FieldConstants.Hub.RED_CENTER_POINT;
-        } else if (Optional.of(DriverStation.Alliance.Blue).equals(Util.getAlliance())
+        } else if (Optional.of(Alliance.BLUE).equals(Util.getAlliance())
                 && rx < FieldConstants.Lines.BLUE_ALLIANCE_ZONE) {
             position = FieldConstants.Hub.CENTER_POINT;
-        } else if (Optional.of(DriverStation.Alliance.Red).equals(Util.getAlliance())) {
+        } else if (Optional.of(Alliance.RED).equals(Util.getAlliance())) {
             if (ry < FieldConstants.FIELD_WIDTH / 2) {
                 position = FieldConstants.FeedingPositions.FEEDING_POS_LOWER_RED;
             } else {
@@ -181,7 +185,7 @@ public class LookUpAimAlign {
     }
 
     public static Pose2d getHub() {
-        if (Util.getAlliance().equals(Optional.of(DriverStation.Alliance.Red))) {
+        if (Util.getAlliance().equals(Optional.of(Alliance.RED))) {
             return FieldConstants.Hub.RED_CENTER_POINT;
         }
 

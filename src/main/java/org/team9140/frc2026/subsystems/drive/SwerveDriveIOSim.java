@@ -6,8 +6,8 @@ import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 
-import edu.wpi.first.wpilibj.Notifier;
-import edu.wpi.first.wpilibj.RobotController;
+import org.wpilib.system.Notifier;
+import org.wpilib.system.RobotController;
 
 public class SwerveDriveIOSim extends SwerveDriveIOReal{
     private static final double kSimLoopPeriod = Constants.SIM_LOOP_PERIOD; // 4 ms

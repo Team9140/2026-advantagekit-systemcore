@@ -6,9 +6,9 @@ import org.team9140.frc2026.Constants.Extender;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.sim.ChassisReference;
 
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.wpilibj.Notifier;
-import edu.wpi.first.wpilibj.simulation.ElevatorSim;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.system.Notifier;
+import org.wpilib.simulation.ElevatorSim;
 
 public class ExtenderIOSim extends ExtenderIOReal{
     private final ElevatorSim extenderSim;

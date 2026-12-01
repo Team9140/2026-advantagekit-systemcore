@@ -6,9 +6,9 @@ import org.team9140.frc2026.Constants.Turret;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.sim.ChassisReference;
 
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.wpilibj.Notifier;
-import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.system.Notifier;
+import org.wpilib.simulation.SingleJointedArmSim;
 
 public class TurretIOSim extends TurretIOReal{
     private final SingleJointedArmSim turretMotorSim;
@@ -49,7 +49,7 @@ public class TurretIOSim extends TurretIOReal{
     private void updateSimState(double dt) {
         double turretSimVolts = turretMotor.getSimState().getMotorVoltage();
         // a fudge for friction damping out the oscillation
-        turretSimVolts -= turretMotorSim.getVelocityRadPerSec() * 0.25;
+        turretSimVolts -= turretMotorSim.getVelocity() * 0.25;
         
         turretMotorSim.setInputVoltage(turretSimVolts);
         turretMotorSim.update(dt);
@@ -57,10 +57,10 @@ public class TurretIOSim extends TurretIOReal{
         turretMotor.getSimState().setRawRotorPosition(
                 turretMotorSim.getAngleRads() * Turret.GEAR_RATIO / 2.0 / Math.PI);
         turretMotor.getSimState().setRotorVelocity(
-                turretMotorSim.getVelocityRadPerSec() * Turret.GEAR_RATIO / 2.0 / Math.PI);
+                turretMotorSim.getVelocity() * Turret.GEAR_RATIO / 2.0 / Math.PI);
         turretCANcoder.getSimState().setRawPosition(
             turretMotorSim.getAngleRads() / 2.0 / Math.PI * Turret.SENSOR_TO_MECHANISM);
         turretCANcoder.getSimState().setVelocity(
-            turretMotorSim.getVelocityRadPerSec() / 2.0 / Math.PI * Turret.SENSOR_TO_MECHANISM);
+            turretMotorSim.getVelocity() / 2.0 / Math.PI * Turret.SENSOR_TO_MECHANISM);
     }
 }

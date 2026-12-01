@@ -1,7 +1,7 @@
 package org.team9140.frc2026.subsystems.roller;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.SubsystemBase;
 
 import org.littletonrobotics.junction.Logger;
 import org.team9140.frc2026.Constants;

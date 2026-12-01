@@ -6,9 +6,9 @@ import org.team9140.frc2026.Constants.Hood;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.sim.ChassisReference;
 
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.wpilibj.Notifier;
-import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.system.Notifier;
+import org.wpilib.simulation.SingleJointedArmSim;
 
 public class HoodIOSim extends HoodIOReal{
     private final DCMotor motor;
@@ -48,7 +48,7 @@ public class HoodIOSim extends HoodIOReal{
 
     private void updateSimState(double dt) {
         double hoodMotorVolts = hoodMotor.getSimState().getMotorVoltage();
-        hoodMotorVolts -= hoodMotorSim.getVelocityRadPerSec() * 0.7;
+        hoodMotorVolts -= hoodMotorSim.getVelocity() * 0.7;
         
         hoodMotorSim.setInputVoltage(hoodMotorVolts);
         hoodMotorSim.update(dt);
@@ -56,11 +56,11 @@ public class HoodIOSim extends HoodIOReal{
         hoodMotor.getSimState().setRawRotorPosition(
                 hoodMotorSim.getAngleRads() * Hood.GEAR_RATIO / 2.0 / Math.PI);
         hoodMotor.getSimState().setRotorVelocity(
-                hoodMotorSim.getVelocityRadPerSec() * Hood.GEAR_RATIO / 2.0 / Math.PI);
+                hoodMotorSim.getVelocity() * Hood.GEAR_RATIO / 2.0 / Math.PI);
         
         hoodCANcoder.getSimState().setRawPosition(
             hoodMotorSim.getAngleRads() / 2.0 / Math.PI * Hood.SENSOR_TO_MECHANISM_RATIO);
         hoodCANcoder.getSimState().setVelocity(
-            hoodMotorSim.getVelocityRadPerSec() / 2.0 / Math.PI * Hood.SENSOR_TO_MECHANISM_RATIO);
+            hoodMotorSim.getVelocity() / 2.0 / Math.PI * Hood.SENSOR_TO_MECHANISM_RATIO);
     }
 }

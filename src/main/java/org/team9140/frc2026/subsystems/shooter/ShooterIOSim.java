@@ -6,10 +6,10 @@ import org.team9140.frc2026.Constants.Shooter;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.sim.ChassisReference;
 
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.wpilibj.Notifier;
-import edu.wpi.first.wpilibj.simulation.FlywheelSim;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.LinearSystemId;
+import org.wpilib.system.Notifier;
+import org.wpilib.simulation.FlywheelSim;
 
 public class ShooterIOSim extends ShooterIOReal {
     private final DCMotor simMotor;

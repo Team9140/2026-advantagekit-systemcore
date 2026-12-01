@@ -7,13 +7,13 @@ import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 import org.team9140.frc2026.helpers.LookUpAimAlign;
 
-import edu.wpi.first.math.filter.LinearFilter;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
+import org.wpilib.math.filter.LinearFilter;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command2.button.Trigger;
 
 public class Shooter extends SubsystemBase{
     private ShooterIO shooterMotor;
@@ -51,9 +51,9 @@ public class Shooter extends SubsystemBase{
     }
 
     private Supplier<Pose2d> robotPoseSupplier;
-    private Supplier<ChassisSpeeds> robotSpeedsSupplier;
+    private Supplier<ChassisVelocities> robotSpeedsSupplier;
 
-    public void setRobotDataSuppliers(Supplier<Pose2d> robotPose, Supplier<ChassisSpeeds> robotSpeeds) {
+    public void setRobotDataSuppliers(Supplier<Pose2d> robotPose, Supplier<ChassisVelocities> robotSpeeds) {
         this.robotPoseSupplier = robotPose;
         this.robotSpeedsSupplier = robotSpeeds;
     }

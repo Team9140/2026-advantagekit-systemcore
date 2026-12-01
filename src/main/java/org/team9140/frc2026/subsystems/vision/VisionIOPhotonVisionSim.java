@@ -9,8 +9,8 @@ package org.team9140.frc2026.subsystems.vision;
 
 import static org.team9140.frc2026.subsystems.vision.VisionConstants.aprilTagLayout;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Transform3d;
 import java.util.function.Supplier;
 import org.photonvision.simulation.PhotonCameraSim;
 import org.photonvision.simulation.SimCameraProperties;
