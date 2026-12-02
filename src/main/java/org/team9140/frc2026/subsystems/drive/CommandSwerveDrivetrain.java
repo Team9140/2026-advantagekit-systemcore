@@ -30,13 +30,14 @@ import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.smartdashboard.Field2d;
-import org.wpilib.smartdashboard.SmartDashboard;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.SubsystemBase;
-import org.wpilib.command2.button.Trigger;
-import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.units.Units;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Trigger;
+import org.wpilib.command3.sysid.SysIdRoutine;
 
-public class CommandSwerveDrivetrain extends SubsystemBase{
+public class CommandSwerveDrivetrain implements Mechanism {
     private SwerveDriveIO drivetrain;
     private SwerveDriveIOInputsAutoLogged inputs = new SwerveDriveIOInputsAutoLogged();
 
@@ -103,7 +104,7 @@ public class CommandSwerveDrivetrain extends SubsystemBase{
         autonHeadingController.enableContinuousInput(-Math.PI, Math.PI);
 
         reachedAutonPose = new Trigger(() -> Util.epsilonEquals(autonTargetPose, inputs.Pose))
-            .debounce(0.25, DebounceType.kBoth);
+            .debounce(Units.Seconds.of(0.25), DebounceType.BOTH);
         
         /* Swerve requests to apply during SysId characterization */
         translationCharacterization = new SwerveRequest.SysIdSwerveTranslation();
@@ -121,7 +122,7 @@ public class CommandSwerveDrivetrain extends SubsystemBase{
                     null, // Use default timeout (10 s)
                     // Log state with SignalLogger class
                     state -> Logger.recordOutput("SysIdTranslation_State", state.toString())),
-            new SysIdRoutine.Mechanism(
+            new SysIdRoutine.SysIdMechanism(
                     output -> drivetrain.setControl(translationCharacterization.withVolts(output)),
                     null,
                     this));
@@ -137,7 +138,7 @@ public class CommandSwerveDrivetrain extends SubsystemBase{
                     null, // Use default timeout (10 s)
                     // Log state with SignalLogger class
                     state -> Logger.recordOutput("SysIdSteer_State", state.toString())),
-            new SysIdRoutine.Mechanism(
+            new SysIdRoutine.SysIdMechanism(
                     volts -> drivetrain.setControl(steerCharacterization.withVolts(volts)),
                     null,
                     this));
@@ -158,7 +159,7 @@ public class CommandSwerveDrivetrain extends SubsystemBase{
                     null, // Use default timeout (10 s)
                     // Log state with SignalLogger class
                     state -> Logger.recordOutput("SysIdRotation_State", state.toString())),
-            new SysIdRoutine.Mechanism(
+            new SysIdRoutine.SysIdMechanism(
                     output -> {
                         /* output is actually radians per second, but SysId only supports "volts" */
                         drivetrain.setControl(rotationCharacterization.withRotationalRate(output.in(Volts)));
@@ -171,12 +172,12 @@ public class CommandSwerveDrivetrain extends SubsystemBase{
         sysIdRoutineToApply = sysIdRoutineTranslation;
     }
 
-    @Override
+    // must be manually called in robot periodic
     public void periodic() {
         drivetrain.updateInputs(inputs);
         Logger.processInputs("Drivetrain", inputs);
         robotField2d.setRobotPose(inputs.Pose);
-        SmartDashboard.putData(robotField2d);
+        Telemetry.log("Robot on field", robotField2d);
 
         Logger.recordOutput("Distance to Hub Center", inputs.Pose.getTranslation().getDistance(LookUpAimAlign.getHub().getTranslation()));
 
@@ -227,33 +228,35 @@ public class CommandSwerveDrivetrain extends SubsystemBase{
     private double startTime = 0.0;
 
     private Command drive(DoubleSupplier leftStickX, DoubleSupplier leftStickY, DoubleSupplier rightStickX, double teleopVelocityMultiplier) {
-        return this.runOnce(() -> {
-            startTime = Utils.getSystemTimeSeconds();
-        }).andThen(this.run(() -> {
-            double vX = teleopVelocityMultiplier * Drive.MAX_TELEOP_VELOCITY
+        return this.run((coroutine) -> {
+            startTime = Utils.getMonotonicTimeSeconds();
+            while(true) {
+                double vX = teleopVelocityMultiplier * Drive.MAX_TELEOP_VELOCITY
                     * MathUtil.applyDeadband(-leftStickY.getAsDouble(), Drive.CONTROLLER_DEADBAND);
-            double vY = teleopVelocityMultiplier * Drive.MAX_TELEOP_VELOCITY
+                double vY = teleopVelocityMultiplier * Drive.MAX_TELEOP_VELOCITY
                     * MathUtil.applyDeadband(-leftStickX.getAsDouble(), Drive.CONTROLLER_DEADBAND);
-            double omega = Drive.MAX_TELEOP_ROTATION * MathUtil.applyDeadband(-rightStickX.getAsDouble(), Drive.CONTROLLER_DEADBAND);
+                double omega = Drive.MAX_TELEOP_ROTATION * MathUtil.applyDeadband(-rightStickX.getAsDouble(), Drive.CONTROLLER_DEADBAND);
 
-            if (vX == 0.0 && vY == 0.0 && omega == 0) {
-                if (Utils.getSystemTimeSeconds() - startTime >= Drive.BRAKE_IDLE_TIME) {
-                    drivetrain.setControl(xBrake);
-                    return;
+                if (vX == 0.0 && vY == 0.0 && omega == 0) {
+                    if (Utils.getMonotonicTimeSeconds() - startTime >= Drive.BRAKE_IDLE_TIME) {
+                        drivetrain.setControl(xBrake);
+                        return;
+                    }
+                } else {
+                    startTime = Utils.getMonotonicTimeSeconds();
                 }
-            } else {
-                startTime = Utils.getSystemTimeSeconds();
-            }
 
-            if (Optional.of(Alliance.RED).equals(Util.getAlliance())) {
-                vX = -1 * vX;
-                vY = -1 * vY;
+                if (Optional.of(Alliance.RED).equals(Util.getAlliance())) {
+                    vX = -1 * vX;
+                    vY = -1 * vY;
+                }
+                drivetrain.setControl(this.drive
+                        .withVelocityX(vX)
+                        .withVelocityY(vY)
+                        .withRotationalRate(omega));
+                coroutine.yield();
             }
-            drivetrain.setControl(this.drive
-                    .withVelocityX(vX)
-                    .withVelocityY(vY)
-                    .withRotationalRate(omega));
-        })).withName("regular drive");
+        }).named("regular drive");
     }
 
     public Command teleopDrive(DoubleSupplier leftStickX, DoubleSupplier leftStickY, DoubleSupplier rightStickX) {
@@ -265,10 +268,11 @@ public class CommandSwerveDrivetrain extends SubsystemBase{
     }
 
     public Command stop() {
-        return this.runOnce(() -> drivetrain.setControl(this.drive
+        return this.run((coroutine) -> drivetrain.setControl(this.drive
                 .withVelocityX(0)
                 .withVelocityY(0)
-                .withRotationalRate(0)));
+                .withRotationalRate(0)))
+                .named("stop");
     }
 
     /**

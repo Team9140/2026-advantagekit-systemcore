@@ -14,11 +14,11 @@ import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.util.Units;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.SubsystemBase;
-import org.wpilib.command2.button.Trigger;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Trigger;
 
-public class Turret extends SubsystemBase {
+public class Turret implements Mechanism {
     TurretIO turretMotor;
     TurretIOInputsAutoLogged inputs = new TurretIOInputsAutoLogged();
     
@@ -33,7 +33,7 @@ public class Turret extends SubsystemBase {
         this.turretMotor = io;
     }
 
-    @Override
+    // manually call in robot periodic
     public void periodic() {
         turretMotor.updateInputs(inputs);
         Logger.processInputs("Turret", inputs);
@@ -49,12 +49,12 @@ public class Turret extends SubsystemBase {
         return inputs.turretAngleRotations;
     }
 
-    public Command manualAdjust(boolean left) {
-        return this.runOnce(() -> {
+    private Command manualAdjust(boolean left) {
+        return this.run((coroutine) -> {
             this.targetPosition = 0.0;
             turretMotor.runVoltage(
                 left ? Constants.Turret.ADJUST_VOLTAGE : -Constants.Turret.ADJUST_VOLTAGE);
-        });
+        }).named("manually move turret " + ((left) ? "left" : "right"));
     }
 
     public Command adjustLeft() {
@@ -66,16 +66,16 @@ public class Turret extends SubsystemBase {
     }
 
     public Command brake() {
-        return this.runOnce(() -> {
+        return this.run((coroutine) -> {
             turretMotor.brake();
-        });
+        }).named("turret brake");
     }
 
     public Command off() {
-        return this.runOnce(() -> {
+        return this.run((coroutine) -> {
             turretMotor.moveToPosition(0);
             this.targetPosition = 0.0;
-        });
+        }).named("turret off");
     }
 
     private Supplier<Pose2d> robotPoseSupplier;
@@ -87,31 +87,31 @@ public class Turret extends SubsystemBase {
     }
 
     public Command aim(Supplier<Translation2d> targetTranslation) {
-        return this.run(() -> {
-            Pose2d turretPose = this.robotPoseSupplier.get();
+        return this.run((coroutine) -> {
+            while (true) {
+                Pose2d turretPose = this.robotPoseSupplier.get();
 
-            Translation2d targetPose = targetTranslation.get();
-            boolean isPassing = !targetPose.equals(LookUpAimAlign.getHub().getTranslation());
+                Translation2d targetPose = targetTranslation.get();
+                boolean isPassing = !targetPose.equals(LookUpAimAlign.getHub().getTranslation());
 
-            targetPose = LookUpAimAlign.getEffectivePose(turretPose,
-                    targetPose, this.robotSpeedsSupplier.get(), isPassing);
-            
-            double yaw = LookUpAimAlign.yawAngleToPos(turretPose, targetPose) / (2.0 * Math.PI);
+                targetPose = LookUpAimAlign.getEffectivePose(turretPose,
+                        targetPose, this.robotSpeedsSupplier.get(), isPassing);
+                
+                double yaw = LookUpAimAlign.yawAngleToPos(turretPose, targetPose) / (2.0 * Math.PI);
 
-            if (getPosition() > 0 && yaw < -160.0 / 360.0) {
-                yaw += 1;
-            } else if (getPosition() < 0 && yaw > 160.0 / 360.0) {
-                yaw -= 1;
+                if (getPosition() > 0 && yaw < -160.0 / 360.0) {
+                    yaw += 1;
+                } else if (getPosition() < 0 && yaw > 160.0 / 360.0) {
+                    yaw -= 1;
+                }
+                targetPosition = yaw;
+                turretMotor.moveToPosition(targetPosition);
+                coroutine.yield();
             }
-            targetPosition = yaw;
-            turretMotor.moveToPosition(targetPosition);
-        });
+        }).named("aim turret at target");
     }
 
     public Command aim() {
         return aim(() -> LookUpAimAlign.getZone(robotPoseSupplier.get()).getTranslation());
-    }
-
-    
-    
+    }    
 }

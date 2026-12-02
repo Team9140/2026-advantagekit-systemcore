@@ -3,11 +3,11 @@ package org.team9140.frc2026.subsystems.feeder;
 import org.littletonrobotics.junction.Logger;
 import org.team9140.frc2026.Constants;
 
-import org.wpilib.command2.Command;
-import org.wpilib.command2.SubsystemBase;
-import org.wpilib.command2.WaitCommand;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.units.Units;
 
-public class Feeder extends SubsystemBase{
+public class Feeder implements Mechanism {
     private FeederIO feederMotor;
     private FeederIOInputsAutoLogged inputs = new FeederIOInputsAutoLogged();
 
@@ -15,33 +15,35 @@ public class Feeder extends SubsystemBase{
         this.feederMotor = io;
     }
 
-    @Override
+    // call manually in robot periodic
     public void periodic() {
         feederMotor.updateInputs(inputs);
         Logger.processInputs("Feeder", inputs);
     }
 
     public Command feed() {
-        return this.runOnce(() -> {
+        return this.run((coroutine) -> {
             feederMotor.runVoltage(Constants.Feeder.VOLTAGE);
-        });
+        }).named("feeder feeds");
     }
 
     public Command unjam() {
-        return this.runOnce(() -> {
+        return this.run((coroutine) -> {
             feederMotor.runVoltage(-Constants.Feeder.VOLTAGE);
-        });
+        }).named("feeder unjams");
     }
 
     public Command off() {
-        return this.runOnce(() -> {
+        return this.run((coroutine) -> {
             feederMotor.off();
-        });
+        }).named("feeder");
     }
 
     public Command reverseAndOff() {
-        return unjam()
-            .andThen(new WaitCommand(Constants.Feeder.REVERSE_FEEDER_TIME))
-            .andThen(off());
+        return this.run((coroutine) -> {
+            coroutine.await(unjam());
+            coroutine.wait(Units.Seconds.of(Constants.Feeder.REVERSE_FEEDER_TIME));
+            coroutine.await(off());
+        }).named("reverse and off feeder");
     }
 }

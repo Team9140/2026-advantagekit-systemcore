@@ -11,11 +11,11 @@ import org.wpilib.math.filter.LinearFilter;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.SubsystemBase;
-import org.wpilib.command2.button.Trigger;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Trigger;
 
-public class Shooter extends SubsystemBase{
+public class Shooter implements Mechanism {
     private ShooterIO shooterMotor;
     private final ShooterIOInputsAutoLogged inputs = new ShooterIOInputsAutoLogged();
 
@@ -31,23 +31,23 @@ public class Shooter extends SubsystemBase{
         this.shooterMotor = io;
     }
 
-    @Override
+    // call manually in robot periodic
     public void periodic() {
         shooterMotor.updateInputs(inputs);
         Logger.processInputs("Shooter", inputs);
     }
 
     public Command off() {
-        return this.runOnce(() -> {
+        return this.run((coroutine) -> {
             shooterMotor.off();
-        });
+        }).named("shooter off");
     }
 
     public Command tuning(DoubleSupplier RPM) {
-        return this.runOnce(() -> {
+        return this.run((coroutine) -> {
             targetVelocity = RPM.getAsDouble() / 60;
             shooterMotor.goToVelocity(targetVelocity);
-        });
+        }).named("shooter to tuning velocity");
     }
 
     private Supplier<Pose2d> robotPoseSupplier;
@@ -59,19 +59,21 @@ public class Shooter extends SubsystemBase{
     }
 
     public Command aim(Supplier<Translation2d> targetTranslation) {
-        return this.run(() -> {
-            Pose2d turretPose = this.robotPoseSupplier.get();
+        return this.run((coroutine) -> {
+            while(true) {
+                Pose2d turretPose = this.robotPoseSupplier.get();
 
-            Translation2d targetPose = targetTranslation.get();
-            boolean isPassing = !targetPose.equals(LookUpAimAlign.getHub().getTranslation());
+                Translation2d targetPose = targetTranslation.get();
+                boolean isPassing = !targetPose.equals(LookUpAimAlign.getHub().getTranslation());
 
-            targetPose = LookUpAimAlign.getEffectivePose(turretPose,
-                    targetPose, this.robotSpeedsSupplier.get(), isPassing);
-            
-            targetVelocity = LookUpAimAlign.getRequiredSpeed(turretPose, targetPose, isPassing);
-            shooterMotor.goToVelocity(targetVelocity);
-            
-        });
+                targetPose = LookUpAimAlign.getEffectivePose(turretPose,
+                        targetPose, this.robotSpeedsSupplier.get(), isPassing);
+                
+                targetVelocity = LookUpAimAlign.getRequiredSpeed(turretPose, targetPose, isPassing);
+                shooterMotor.goToVelocity(targetVelocity);
+                coroutine.yield();
+            }
+        }).named("aim shooter at target");
     }
 
     public Command aim() {

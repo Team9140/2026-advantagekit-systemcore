@@ -1,17 +1,16 @@
 package org.team9140.frc2026.subsystems.extender;
 
 import org.wpilib.math.util.Units;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.SubsystemBase;
-import org.wpilib.command2.WaitUntilCommand;
-import org.wpilib.command2.button.Trigger;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Trigger;
 
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 import org.team9140.frc2026.Constants;
 import org.team9140.lib.Util;
 
-public class Extender extends SubsystemBase{
+public class Extender implements Mechanism {
     ExtenderIO extender;
     ExtenderIOInputsAutoLogged inputs = new ExtenderIOInputsAutoLogged();
 
@@ -31,53 +30,56 @@ public class Extender extends SubsystemBase{
         return inputs.intakePosition;
     }
 
-    @Override
+    // manually call in robot periodic
     public void periodic() {
         extender.updateInputs(inputs);
         Logger.processInputs("Extender", inputs);
     }
 
     public Command armIn() {
-        return this.runOnce(() -> {
+        return this.run((coroutine) -> {
             targetPosition = Constants.Extender.ARM_IN_POSITION;
             extender.goToPosition(
                 Constants.Extender.ARM_IN_POSITION, 
                 Constants.Extender.ARM_IN_VELOCITY);
-        });
+        }).named("arm in");
     }
 
     public Command armOut() {
-        return this.runOnce(() -> {
+        return this.run((coroutine) -> {
             targetPosition = Constants.Extender.ARM_OUT_POSITION;
             extender.goToPosition(
                 Constants.Extender.ARM_OUT_POSITION, 
                 Constants.Extender.ARM_OUT_VELOCITY);
-        });
+        }).named("arm out");
     }
 
     public Command armOutForDepot() {
-        return this.runOnce(() -> {
+        return this.run((coroutine) -> {
             targetPosition = Constants.Extender.DEPOT_ARM_OUT_POSITION;
             extender.goToPosition(
                 Constants.Extender.DEPOT_ARM_OUT_POSITION, 
                 Constants.Extender.ARM_OUT_VELOCITY);
-        });
+        }).named("arm out for depot");
     }
 
     private Command armInForJiggle() {
-        return this.runOnce(() -> {
+        return this.run((coroutine) -> {
             targetPosition = Constants.Extender.ARM_OUT_POSITION - Units.inchesToMeters(2);
             extender.goToPosition(
                 targetPosition, 
                 Constants.Extender.ARM_IN_VELOCITY);
-        });
+        }).named("arm in for jiggle");
     }
 
     public Command jiggle() {
-        return armInForJiggle()
-            .andThen(new WaitUntilCommand(atPosition))
-            .andThen(armOut())
-            .andThen(new WaitUntilCommand(atPosition))
-            .repeatedly();
+        return this.run((coroutine) -> {
+            while (true) {
+                coroutine.await(armInForJiggle());
+                coroutine.waitUntil(atPosition);
+                coroutine.await(armOut());
+                coroutine.waitUntil(atPosition);
+            }
+        }).named("jiggle intake arm");
     }
 }

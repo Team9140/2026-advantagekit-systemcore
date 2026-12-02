@@ -14,8 +14,8 @@ import org.team9140.lib.Util;
 
 import com.ctre.phoenix6.SignalLogger;
 
-import org.wpilib.smartdashboard.SmartDashboard;
-import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.telemetry.Telemetry;
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
@@ -52,7 +52,7 @@ public class Robot extends LoggedRobot {
 
     Logger.start();
     // Lets us see what commands are running at any given time.
-    SmartDashboard.putData(CommandScheduler.getInstance());
+    Telemetry.log("Scheduler", Scheduler.getDefault());
 
     SignalLogger.enableAutoLogging(false);
     // Instantiate our RobotContainer.  This will perform all our button bindings, and put our
@@ -69,11 +69,8 @@ public class Robot extends LoggedRobot {
    */
   @Override
   public void robotPeriodic() {
-    // Runs the Scheduler.  This is responsible for polling buttons, adding newly-scheduled
-    // commands, running already-scheduled commands, removing finished or interrupted commands,
-    // and running subsystem periodic() methods.  This must be called from the robot's periodic
-    // block in order for anything in the Command-based framework to work.
-    CommandScheduler.getInstance().run();
+    // Runs the Scheduler. 
+    Scheduler.getDefault().run();
     
     
   }
@@ -81,7 +78,7 @@ public class Robot extends LoggedRobot {
   /** This function is called once each time the robot enters Disabled mode. */
   @Override
   public void disabledInit() {
-    CommandScheduler.getInstance().cancelAll();
+    Scheduler.getDefault().cancelAll();
   }
 
   @Override
@@ -109,7 +106,7 @@ public class Robot extends LoggedRobot {
   @Override
   public void utilityInit() {
     // Cancels all running commands at the start of test mode.
-    CommandScheduler.getInstance().cancelAll();
+    Scheduler.getDefault().cancelAll();
   }
 
   /** This function is called periodically during test mode. */

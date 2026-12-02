@@ -13,11 +13,11 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.util.Units;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.SubsystemBase;
-import org.wpilib.command2.button.Trigger;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Trigger;
 
-public class Hood extends SubsystemBase{
+public class Hood implements Mechanism {
     private HoodIO hoodMotor;
     private HoodIOInputsAutoLogged inputs = new HoodIOInputsAutoLogged();
 
@@ -32,7 +32,7 @@ public class Hood extends SubsystemBase{
         this.hoodMotor = io;
     }
 
-    @Override
+    // manually call in robot periodic
     public void periodic() {
         hoodMotor.updateInputs(inputs);
         Logger.processInputs("Hood", inputs);
@@ -46,15 +46,15 @@ public class Hood extends SubsystemBase{
     }
 
     public Command tuning(DoubleSupplier angleDegrees) {
-        return this.runOnce(() -> {
+        return this.run((coroutine) -> {
             moveToPosition(angleDegrees.getAsDouble());
-        });
+        }).named("move hood to tuning value");
     }
 
     public Command off() {
-        return this.runOnce(() -> {
+        return this.run((coroutine) -> {
             moveToPosition(30);
-        });
+        }).named("hood off");
     }
 
     private Supplier<Pose2d> robotPoseSupplier;
@@ -66,17 +66,20 @@ public class Hood extends SubsystemBase{
     }
 
     public Command aim(Supplier<Translation2d> targetTranslation) {
-        return this.run(() -> {
-            Pose2d turretPose = this.robotPoseSupplier.get();
+        return this.run((coroutine) -> {
+            while (true) {
+                Pose2d turretPose = this.robotPoseSupplier.get();
 
-            Translation2d targetPose = targetTranslation.get();
-            boolean isPassing = !targetPose.equals(LookUpAimAlign.getHub().getTranslation());
+                Translation2d targetPose = targetTranslation.get();
+                boolean isPassing = !targetPose.equals(LookUpAimAlign.getHub().getTranslation());
 
-            targetPose = LookUpAimAlign.getEffectivePose(turretPose,
-                    targetPose, this.robotSpeedsSupplier.get(), isPassing);
-            
-            this.moveToPosition(LookUpAimAlign.getRequiredHoodAngle(turretPose, targetPose, isPassing));
-        });
+                targetPose = LookUpAimAlign.getEffectivePose(turretPose,
+                        targetPose, this.robotSpeedsSupplier.get(), isPassing);
+                
+                this.moveToPosition(LookUpAimAlign.getRequiredHoodAngle(turretPose, targetPose, isPassing));
+                coroutine.yield();
+            }
+        }).named("aim hood at target");
     }
 
     public Command aim() {
