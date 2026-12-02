@@ -7,7 +7,7 @@
 
 package org.team9140.frc2026.subsystems.vision;
 
-import static org.team9140.frc2026.subsystems.vision.VisionConstants.aprilTagLayout;
+import org.team9140.frc2026.subsystems.vision.VisionConstants;
 
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Transform3d;
@@ -37,12 +37,15 @@ public class VisionIOPhotonVisionSim extends VisionIOPhotonVision {
     // Initialize vision sim
     if (visionSim == null) {
       visionSim = new VisionSystemSim("main");
-      visionSim.addAprilTags(aprilTagLayout);
+      // photonlib can't take in Field class for layout
+      //visionSim.addAprilTags(aprilTagLayout);   
     }
 
     // Add sim camera
     var cameraProperties = new SimCameraProperties();
-    cameraSim = new PhotonCameraSim(camera, cameraProperties, aprilTagLayout);
+    // photonlib can't take in Field class for layout
+    // cameraSim = new PhotonCameraSim(camera, cameraProperties, aprilTagLayout);
+    cameraSim = new PhotonCameraSim(camera, cameraProperties);
     visionSim.addCamera(cameraSim, robotToCamera);
   }
 
