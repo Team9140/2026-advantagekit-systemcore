@@ -218,7 +218,7 @@ public class CommandSwerveDrivetrain implements Mechanism {
     }
 
     public ChassisVelocities getDrivetrainSpeeds() {
-        return inputs.Speeds;
+        return inputs.Velocity;
     }
 
     public void resetPose(Pose2d pose) {
