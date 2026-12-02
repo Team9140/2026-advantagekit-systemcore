@@ -54,12 +54,12 @@ public class HoodIOSim extends HoodIOReal{
         hoodMotorSim.update(dt);
 
         hoodMotor.getSimState().setRawRotorPosition(
-                hoodMotorSim.getAngleRads() * Hood.GEAR_RATIO / 2.0 / Math.PI);
+                hoodMotorSim.getAngle() * Hood.GEAR_RATIO / 2.0 / Math.PI);
         hoodMotor.getSimState().setRotorVelocity(
                 hoodMotorSim.getVelocity() * Hood.GEAR_RATIO / 2.0 / Math.PI);
         
         hoodCANcoder.getSimState().setRawPosition(
-            hoodMotorSim.getAngleRads() / 2.0 / Math.PI * Hood.SENSOR_TO_MECHANISM_RATIO);
+            hoodMotorSim.getAngle() / 2.0 / Math.PI * Hood.SENSOR_TO_MECHANISM_RATIO);
         hoodCANcoder.getSimState().setVelocity(
             hoodMotorSim.getVelocity() / 2.0 / Math.PI * Hood.SENSOR_TO_MECHANISM_RATIO);
     }

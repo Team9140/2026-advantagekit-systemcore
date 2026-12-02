@@ -49,7 +49,7 @@ public class TurretIOReal implements TurretIO{
     private final StatusSignal<Angle> CANcoderAbsoluteAngle;
     private final StatusSignal<Angle> CANcoderAngle;
 
-    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.kFalling);
+    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.FALLING);
 
     public TurretIOReal() {
         turretMotor = new TalonFX(Constants.Ports.TURRET_MOTOR, Constants.Ports.CANIVORE);

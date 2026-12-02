@@ -30,7 +30,7 @@ public class FeederIOReal implements FeederIO{
     private final StatusSignal<Current> torqueCurrent;
     private final StatusSignal<Temperature> tempCelsius;
 
-    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.kFalling);
+    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.FALLING);
 
     public FeederIOReal() {
         feederMotor = new TalonFX(Ports.HOPPER_FEEDER_MOTOR, Ports.CANIVORE);

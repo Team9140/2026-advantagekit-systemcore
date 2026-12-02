@@ -7,7 +7,7 @@ import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.sim.ChassisReference;
 
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.LinearSystemId;
+import org.wpilib.math.system.Models;
 import org.wpilib.system.Notifier;
 import org.wpilib.simulation.FlywheelSim;
 
@@ -23,7 +23,7 @@ public class ShooterIOSim extends ShooterIOReal {
         simMotor = DCMotor.getKrakenX60Foc(2);
         // Moment of inertia is only from the brass flywheels, not from CAD
         shooterMotorSim = new FlywheelSim(
-            LinearSystemId.createFlywheelSystem(simMotor, 0.0029, Shooter.GEAR_RATIO), 
+            Models.flywheelFromPhysicalConstants(simMotor, 0.0029, Shooter.GEAR_RATIO), 
             simMotor);
         shooterMotor.getSimState().Orientation = ChassisReference.Clockwise_Positive;
         
@@ -46,9 +46,9 @@ public class ShooterIOSim extends ShooterIOReal {
 
         shooterMotorSim.update(dt);
         shooterMotor.getSimState().setRotorVelocity(
-                shooterMotorSim.getAngularVelocityRPM() / 60.0 * Shooter.GEAR_RATIO);
+                shooterMotorSim.getAngularVelocity() * Shooter.GEAR_RATIO / 2.0/ Math.PI);
         shooterMotor.getSimState().setRotorAcceleration(
-                shooterMotorSim.getAngularAccelerationRadPerSecSq()
+                shooterMotorSim.getAngularAcceleration()
                         * Shooter.GEAR_RATIO / 2.0 / Math.PI);
     }
 }

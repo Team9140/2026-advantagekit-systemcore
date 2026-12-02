@@ -46,13 +46,13 @@ public class ExtenderIOSim extends ExtenderIOReal{
 
     private void updateSimState(double dt) {
         double extendVolts = this.extenderMotor.getSimState().getMotorVoltage();
-        extendVolts -= this.extenderSim.getVelocityMetersPerSecond() * 3.5;
+        extendVolts -= this.extenderSim.getVelocity() * 3.5;
 
         this.extenderSim.setInputVoltage(extendVolts);
         this.extenderSim.update(dt);
 
-        double pos = this.extenderSim.getPositionMeters();
-        double vel = this.extenderSim.getVelocityMetersPerSecond();
+        double pos = this.extenderSim.getPosition();
+        double vel = this.extenderSim.getVelocity();
 
         this.extenderMotor.getSimState().setRawRotorPosition(
                 pos / Extender.PINION_CIRCUMFERENCE * Extender.GEAR_RATIO);

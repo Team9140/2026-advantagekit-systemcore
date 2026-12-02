@@ -45,7 +45,7 @@ public class ShooterIOReal implements ShooterIO{
     private final StatusSignal<Current> followerTorqueCurrent;
     private final StatusSignal<Temperature> followerTempCelsius;
 
-    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.kFalling);
+    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.FALLING);
 
     public ShooterIOReal() {
         shooterMotor = new TalonFX(Ports.SHOOTER_MOTOR, Ports.SHOOTER_CANIVORE);

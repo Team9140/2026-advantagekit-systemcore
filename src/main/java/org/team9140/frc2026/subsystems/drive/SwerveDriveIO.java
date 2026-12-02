@@ -7,8 +7,6 @@ import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 
 import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.kinematics.SwerveModuleState;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
 
@@ -17,9 +15,8 @@ public interface SwerveDriveIO {
     @AutoLog
     static class SwerveDriveIOInputs extends SwerveDriveState{
         public SwerveDriveIOInputs() {
-            ModuleStates = new SwerveModuleState[4];
-            ModuleTargets = new SwerveModuleState[4];
-            ModulePositions = new SwerveModulePosition[4];
+            // SwerveDriveState has a constructor to initialize everything now
+            super(4);
         }
     }
 

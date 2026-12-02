@@ -40,7 +40,7 @@ public class ExtenderIOReal implements ExtenderIO {
 
     // Debounces connection input so random loss of connection from smth for short
     // amount of time isn't logged
-    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.kFalling);
+    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.FALLING);
 
     public ExtenderIOReal() {
         extenderMotor = new TalonFX(Ports.EXTENDER_MOTOR, Ports.CANIVORE);

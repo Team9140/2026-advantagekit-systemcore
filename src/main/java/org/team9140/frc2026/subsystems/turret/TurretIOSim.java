@@ -55,11 +55,11 @@ public class TurretIOSim extends TurretIOReal{
         turretMotorSim.update(dt);
          
         turretMotor.getSimState().setRawRotorPosition(
-                turretMotorSim.getAngleRads() * Turret.GEAR_RATIO / 2.0 / Math.PI);
+                turretMotorSim.getAngle() * Turret.GEAR_RATIO / 2.0 / Math.PI);
         turretMotor.getSimState().setRotorVelocity(
                 turretMotorSim.getVelocity() * Turret.GEAR_RATIO / 2.0 / Math.PI);
         turretCANcoder.getSimState().setRawPosition(
-            turretMotorSim.getAngleRads() / 2.0 / Math.PI * Turret.SENSOR_TO_MECHANISM);
+            turretMotorSim.getAngle() / 2.0 / Math.PI * Turret.SENSOR_TO_MECHANISM);
         turretCANcoder.getSimState().setVelocity(
             turretMotorSim.getVelocity() / 2.0 / Math.PI * Turret.SENSOR_TO_MECHANISM);
     }

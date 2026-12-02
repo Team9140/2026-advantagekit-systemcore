@@ -109,7 +109,7 @@ public class LookUpAimAlign {
 
     public static Translation2d getEffectivePose(Pose2d robotPose, Translation2d goalPose, ChassisVelocities robotSpeed,
             boolean isPassing) {
-        robotSpeed = ChassisVelocities.fromRobotRelativeSpeeds(robotSpeed, robotPose.getRotation());
+        robotSpeed = new ChassisVelocities(robotSpeed.vx, robotSpeed.vy, robotSpeed.omega).toFieldRelative(robotPose.getRotation());
         Translation2d robotVelocity = new Translation2d(
                 Turret.POSITION_TO_ROBOT.getX(),
                 Turret.POSITION_TO_ROBOT.getY());

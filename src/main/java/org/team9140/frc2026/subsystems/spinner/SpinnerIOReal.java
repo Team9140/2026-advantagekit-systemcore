@@ -30,7 +30,7 @@ public class SpinnerIOReal implements SpinnerIO{
     private final StatusSignal<Current> torqueCurrent;
     private final StatusSignal<Temperature> tempCelsius;
 
-    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.kFalling);
+    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.FALLING);
 
     public SpinnerIOReal() {
         spinnerMotor = new TalonFX(Ports.HOPPER_SPINNER_MOTOR, Ports.CANIVORE);

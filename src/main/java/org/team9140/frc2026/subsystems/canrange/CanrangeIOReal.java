@@ -24,10 +24,10 @@ public class CanrangeIOReal implements CanrangeIO {
     private final StatusSignal<Distance> distance;
     private final StatusSignal<Double> signalStrength;
 
-    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.kFalling);
+    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.FALLING);
 
     public CanrangeIOReal() {
-        this.canrange = new CANrange(Ports.CANRANGE);
+        this.canrange = new CANrange(Ports.CANRANGE, Ports.SHOOTER_CANIVORE);
 
         ToFParamsConfigs tofConfigs = new ToFParamsConfigs()
             .withUpdateMode(UpdateModeValue.ShortRange100Hz);

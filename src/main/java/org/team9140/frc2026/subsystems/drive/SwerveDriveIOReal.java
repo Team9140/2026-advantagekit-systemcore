@@ -2,7 +2,6 @@ package org.team9140.frc2026.subsystems.drive;
 
 import org.team9140.frc2026.generated.TunerConstants.TunerSwerveDrivetrain;
 
-import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
@@ -24,8 +23,8 @@ public class SwerveDriveIOReal extends TunerSwerveDrivetrain implements SwerveDr
     public void updateInputs(SwerveDriveIOInputs inputs) {
         SwerveDriveState driveState = this.getState();
         inputs.Pose = driveState.Pose;
-        inputs.Speeds = driveState.Speeds;
-        inputs.ModuleStates = driveState.ModuleStates;
+        inputs.Velocity = driveState.Velocity;
+        inputs.ModuleVelocities = driveState.ModuleVelocities;
         inputs.ModuleTargets = driveState.ModuleTargets;
         inputs.ModulePositions = driveState.ModulePositions;
         inputs.Timestamp = driveState.Timestamp;
@@ -45,7 +44,7 @@ public class SwerveDriveIOReal extends TunerSwerveDrivetrain implements SwerveDr
             Matrix<N3, N1> visionMeasurementStdDevs) {
         super.addVisionMeasurement(
             visionRobotPoseMeters, 
-            Utils.fpgaToCurrentTime(fpgaTimestampSeconds), 
+            fpgaTimestampSeconds, 
             visionMeasurementStdDevs);
     }
 

@@ -46,7 +46,7 @@ public class HoodIOReal implements HoodIO{
     private final StatusSignal<Angle> CANcoderAbsoluteAngle;
     private final StatusSignal<Angle> CANcoderAngle;
 
-    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.kFalling);
+    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.FALLING);
 
     public HoodIOReal() {
         hoodMotor = new TalonFX(Ports.HOOD_MOTOR, Ports.SHOOTER_CANIVORE);

@@ -37,7 +37,7 @@ public class RollerIOReal implements RollerIO{
     private final StatusSignal<Temperature> followerTempCelsius;
 
     // Debounces connection input so random loss of connection from smth for short amount of time isn't logged
-    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.kFalling);
+    private final Debouncer connectedDebouncer = new Debouncer(0.5, DebounceType.FALLING);
 
     public RollerIOReal() {
         rollerMotor = new TalonFX(Ports.ROLLER_MOTOR, Ports.ROBO_RIO);

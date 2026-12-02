@@ -15,6 +15,7 @@ import org.wpilib.math.geometry.Translation3d;
 import org.wpilib.math.util.Units;
 import static org.wpilib.units.Units.MetersPerSecond;
 import org.wpilib.framework.RobotBase;
+import org.wpilib.hardware.bus.CANPort;
 
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
@@ -40,9 +41,9 @@ public final class Constants {
   public static final double SIM_LOOP_PERIOD = 0.001; // In seconds
 
   public static class Ports {
-        public static final CANBus ROBO_RIO = CANBus.roboRIO();
-        public static final CANBus CANIVORE = new CANBus("sixseven", "./logs/example.hoot");
-        public static final CANBus SHOOTER_CANIVORE = new CANBus("kenny", "./logs/example.hoot");
+        public static final CANBus ROBO_RIO = new CANBus(CANPort.CAN_S0);
+        public static final CANBus CANIVORE = new CANBus("sixseven");
+        public static final CANBus SHOOTER_CANIVORE = new CANBus("kenny");
         public static final int TURRET_MOTOR = 12;
         public static final int HOOD_MOTOR = 15;
         public static final int SHOOTER_MOTOR = 17;
