@@ -3,9 +3,7 @@ package org.team9140.frc2026;
 import java.io.IOException;
 import java.nio.file.Path;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import org.wpilib.vision.apriltag.AprilTagFieldLayout;
+import org.wpilib.fields.Field;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.system.Filesystem;
@@ -106,14 +104,14 @@ public class FieldConstants {
         TOWER("2026-tower");
 
         private final String name;
-        private volatile AprilTagFieldLayout layout;
+        private volatile Field layout;
         private volatile String layoutString;
 
         AprilTagLayoutType(String name) {
             this.name = name;
         }
 
-        public AprilTagFieldLayout getLayout() {
+        public Field getLayout() {
             if (layout == null) {
                 synchronized (this) {
                     if (layout == null) {
@@ -123,8 +121,7 @@ public class FieldConstants {
                                     "apriltags",
                                     fieldType.getJsonFolder(),
                                     name + ".json");
-                            layout = new AprilTagFieldLayout(p);
-                            layoutString = new ObjectMapper().writeValueAsString(layout);
+                            layout = Field.loadFromFile(p);
                         } catch (IOException e) {
                             throw new RuntimeException(e);
                         }
