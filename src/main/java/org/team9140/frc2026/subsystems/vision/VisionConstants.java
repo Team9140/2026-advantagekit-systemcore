@@ -7,15 +7,15 @@
 
 package org.team9140.frc2026.subsystems.vision;
 
+import org.team9140.frc2026.FieldConstants;
 import org.wpilib.fields.Field;
-import org.wpilib.fields.Fields;
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Transform3d;
 import org.wpilib.math.util.Units;
 
 public class VisionConstants {
   // AprilTag layout 
-  public static Field aprilTagLayout = Field.loadField(Fields.DEFAULT_FIELD);
+  public static Field aprilTagLayout = FieldConstants.field;
 
   // Camera names, must match names configured on coprocessor
   public static String camera0Name = "limelight-a";
