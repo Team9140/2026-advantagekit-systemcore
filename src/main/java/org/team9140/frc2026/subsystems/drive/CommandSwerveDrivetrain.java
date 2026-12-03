@@ -1,8 +1,5 @@
 package org.team9140.frc2026.subsystems.drive;
 
-import static org.wpilib.units.Units.Second;
-import static org.wpilib.units.Units.Volts;
-
 import java.util.Optional;
 import java.util.function.DoubleSupplier;
 
@@ -117,10 +114,10 @@ public class CommandSwerveDrivetrain implements Mechanism {
          */
         sysIdRoutineTranslation = new SysIdRoutine(
             new SysIdRoutine.Config(
-                    null, // Use default ramp rate (1 V/s)
-                    Volts.of(4), // Reduce dynamic step voltage to 4 V to prevent brownout
-                    null, // Use default timeout (10 s)
-                    // Log state with SignalLogger class
+                    Units.Volts.of(1).per(Units.Second),
+                    Units.Volts.of(4), // Reduce dynamic step voltage to 4 V to prevent brownout
+                    Units.Seconds.of(10),
+                    // Log state with akit
                     state -> Logger.recordOutput("SysIdTranslation_State", state.toString())),
             new SysIdRoutine.SysIdMechanism(
                     output -> drivetrain.setControl(translationCharacterization.withVolts(output)),
@@ -133,10 +130,10 @@ public class CommandSwerveDrivetrain implements Mechanism {
          */ 
         sysIdRoutineSteer = new SysIdRoutine(
             new SysIdRoutine.Config(
-                    Volts.of(3).per(Second), // Use default ramp rate (1 V/s)
-                    Volts.of(7), // Use dynamic voltage of 7 V
-                    null, // Use default timeout (10 s)
-                    // Log state with SignalLogger class
+                    Units.Volts.of(3).per(Units.Second),
+                    Units.Volts.of(7), // Use dynamic voltage of 7 V
+                    Units.Seconds.of(10),
+                    // Log state with akit
                     state -> Logger.recordOutput("SysIdSteer_State", state.toString())),
             new SysIdRoutine.SysIdMechanism(
                     volts -> drivetrain.setControl(steerCharacterization.withVolts(volts)),
@@ -153,18 +150,18 @@ public class CommandSwerveDrivetrain implements Mechanism {
         sysIdRoutineRotation = new SysIdRoutine(
             new SysIdRoutine.Config(
                     /* This is in radians per second², but SysId only supports "volts per second" */
-                    Volts.of(Math.PI / 6).per(Second),
+                    Units.Volts.of(Math.PI / 6).per(Units.Second),
                     /* This is in radians per second, but SysId only supports "volts" */
-                    Volts.of(Math.PI),
-                    null, // Use default timeout (10 s)
+                    Units.Volts.of(Math.PI),
+                    Units.Seconds.of(10),
                     // Log state with SignalLogger class
                     state -> Logger.recordOutput("SysIdRotation_State", state.toString())),
             new SysIdRoutine.SysIdMechanism(
                     output -> {
                         /* output is actually radians per second, but SysId only supports "volts" */
-                        drivetrain.setControl(rotationCharacterization.withRotationalRate(output.in(Volts)));
+                        drivetrain.setControl(rotationCharacterization.withRotationalRate(output.in(Units.Volts)));
                         /* also log the requested output for SysId */
-                        Logger.recordOutput("Rotational_Rate", output.in(Volts));
+                        Logger.recordOutput("Rotational_Rate", output.in(Units.Volts));
                     },
                     null,
                     this));
