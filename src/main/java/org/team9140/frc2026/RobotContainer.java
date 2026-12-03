@@ -212,21 +212,24 @@ public class RobotContainer {
     this.controller.x().onTrue(shootOnCommand).onFalse(shootOffCommand);
   }
 
+  public void runSubsystemPeriodics() {
+    drivetrain.periodic();
+    vision.periodic();
+    shooter.periodic();
+    turret.periodic();
+    hood.periodic();
+    extender.periodic();
+    roller.periodic();
+    feeder.periodic();
+    spinner.periodic();
+  }
+
   /**
    * Used to put the poses needed for 3d visualization in advantagescope.
    * It should only be called during simulation.
    * 
    */
-  /*
-   * This is now not needed as the choreo auto factory just has us bind the auto
-   * command to RobotModeTriggers.autonomous()
-   * public Command getAutonomousCommand() {
-   * return null;
-   * }
-   */
-
   public void updateViz() {
-
     Pose3d intakePose = new Pose3d(
         extender.getPosition() * Math.cos(Units.degreesToRadians(-6.689)),
         0,

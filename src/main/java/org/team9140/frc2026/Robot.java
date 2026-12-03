@@ -70,6 +70,7 @@ public class Robot extends LoggedRobot {
   @Override
   public void robotPeriodic() {
     // Runs the Scheduler. 
+    m_robotContainer.runSubsystemPeriodics();
     Scheduler.getDefault().run();
     
     
