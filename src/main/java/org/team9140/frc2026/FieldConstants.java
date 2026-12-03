@@ -1,17 +1,14 @@
 package org.team9140.frc2026;
 
-import java.io.IOException;
-import java.nio.file.Path;
-
 import org.wpilib.fields.Field;
+import org.wpilib.fields.Fields;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.system.Filesystem;
 
 public class FieldConstants {
-    public static final FieldType fieldType = FieldType.WELDED;
-    public static final double FIELD_LENGTH = AprilTagLayoutType.OFFICIAL.getLayout().getFieldLength();
-    public static final double FIELD_WIDTH = AprilTagLayoutType.OFFICIAL.getLayout().getFieldWidth();
+    public static final Field field = Field.loadField(Fields.DEFAULT_FIELD);
+    public static final double FIELD_LENGTH = field.getFieldLength();
+    public static final double FIELD_WIDTH = field.getFieldWidth();
 
     public static class Hub {
 
@@ -19,10 +16,10 @@ public class FieldConstants {
         public static final double height = 1.8288;
 
         public static final Pose2d CENTER_POINT = new Pose2d(
-                AprilTagLayoutType.OFFICIAL.getLayout().getTagPose(26).get().getX() + width / 2.0,
+                field.getTagPose(26).get().getX() + width / 2.0,
                 FIELD_WIDTH / 2.0, new Rotation2d(0));
         public static final Pose2d RED_CENTER_POINT = new Pose2d(
-                AprilTagLayoutType.OFFICIAL.getLayout().getTagPose(4).get().getX() + width / 2.0,
+                field.getTagPose(4).get().getX() + width / 2.0,
                 FIELD_WIDTH / 2.0, new Rotation2d(0));
     }
 
@@ -32,45 +29,45 @@ public class FieldConstants {
         public static final double frontFaceX = 1.105154;
 
         public static final Pose2d CENTER_POINT = new Pose2d(
-                frontFaceX, AprilTagLayoutType.OFFICIAL.getLayout().getTagPose(31).get().getY(), new Rotation2d(0));
+                frontFaceX, field.getTagPose(31).get().getY(), new Rotation2d(0));
 
         public static final Pose2d LEFT_UPRIGHT = new Pose2d(
                 frontFaceX,
-                (AprilTagLayoutType.OFFICIAL.getLayout().getTagPose(31).get().getY())
+                (field.getTagPose(31).get().getY())
                         + innerOpeningWidth / 2
                         + 0.01905,
                 new Rotation2d(0));
 
         public static final Pose2d RIGHT_UPRIGHT = new Pose2d(
                 frontFaceX,
-                (AprilTagLayoutType.OFFICIAL.getLayout().getTagPose(31).get().getY())
+                (field.getTagPose(31).get().getY())
                         - innerOpeningWidth / 2
                         - 0.01905,
                 new Rotation2d(0));
 
         public static final Pose2d RED_CENTER_POINT = new Pose2d(
                 FIELD_LENGTH - frontFaceX,
-                AprilTagLayoutType.OFFICIAL.getLayout().getTagPose(15).get().getY(),
+                field.getTagPose(15).get().getY(),
                 new Rotation2d(0));
 
         public static final Pose2d RED_LEFT_UPRIGHT = new Pose2d(
                 FIELD_LENGTH - frontFaceX,
-                (AprilTagLayoutType.OFFICIAL.getLayout().getTagPose(15).get().getY())
+                (field.getTagPose(15).get().getY())
                         + innerOpeningWidth / 2
                         + 0.01905,
                 new Rotation2d(0));
         public static final Pose2d RED_RIGHT_UPRIGHT = new Pose2d(
                 FIELD_LENGTH - frontFaceX,
-                (AprilTagLayoutType.OFFICIAL.getLayout().getTagPose(15).get().getY())
+                (field.getTagPose(15).get().getY())
                         - innerOpeningWidth / 2
                         - 0.01905,
                 new Rotation2d(0));
     }
 
     public static class Lines {
-        public static final double BLUE_ALLIANCE_ZONE = AprilTagLayoutType.OFFICIAL.getLayout().getTagPose(26).get()
+        public static final double BLUE_ALLIANCE_ZONE = field.getTagPose(26).get()
                 .getX();
-        public static final double RED_ALLIANCE_ZONE = AprilTagLayoutType.OFFICIAL.getLayout().getTagPose(10).get()
+        public static final double RED_ALLIANCE_ZONE = field.getTagPose(10).get()
                 .getX();
     }
 
@@ -79,63 +76,5 @@ public class FieldConstants {
         public static final Pose2d FEEDING_POS_UPPER = new Pose2d(2, 5, new Rotation2d());
         public static final Pose2d FEEDING_POS_LOWER_RED = new Pose2d(FIELD_LENGTH - FEEDING_POS_LOWER.getX(), FEEDING_POS_LOWER.getY(), Rotation2d.k180deg);
         public static final Pose2d FEEDING_POS_UPPER_RED = new Pose2d(FIELD_LENGTH - FEEDING_POS_UPPER.getX(), FEEDING_POS_UPPER.getY(), Rotation2d.k180deg);
-    }
-
-    public enum FieldType {
-        ANDYMARK("andymark"),
-        WELDED("welded");
-
-        private final String jsonFolder;
-
-        FieldType(String jsonFolder) {
-            this.jsonFolder = jsonFolder;
-        }
-
-        public String getJsonFolder() {
-            return jsonFolder;
-        }
-    }
-
-    public enum AprilTagLayoutType {
-        OFFICIAL("2026-official"),
-        NONE("2026-none"),
-        HUB("2026-hub"),
-        OUTPOST("2026-outpost"),
-        TOWER("2026-tower");
-
-        private final String name;
-        private volatile Field layout;
-        private volatile String layoutString;
-
-        AprilTagLayoutType(String name) {
-            this.name = name;
-        }
-
-        public Field getLayout() {
-            if (layout == null) {
-                synchronized (this) {
-                    if (layout == null) {
-                        try {
-                            Path p = Path.of(
-                                    Filesystem.getDeployDirectory().getPath(),
-                                    "apriltags",
-                                    fieldType.getJsonFolder(),
-                                    name + ".json");
-                            layout = Field.loadFromFile(p);
-                        } catch (IOException e) {
-                            throw new RuntimeException(e);
-                        }
-                    }
-                }
-            }
-            return layout;
-        }
-
-        public String getLayoutString() {
-            if (layoutString == null) {
-                getLayout();
-            }
-            return layoutString;
-        }
     }
 }
