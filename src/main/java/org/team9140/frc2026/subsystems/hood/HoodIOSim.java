@@ -48,7 +48,7 @@ public class HoodIOSim extends HoodIOReal{
 
     private void updateSimState(double dt) {
         double hoodMotorVolts = hoodMotor.getSimState().getMotorVoltage();
-        hoodMotorVolts -= hoodMotorSim.getVelocity() * 0.7;
+        hoodMotorVolts -= hoodMotorSim.getVelocity() * 1.2;
         
         hoodMotorSim.setInputVoltage(hoodMotorVolts);
         hoodMotorSim.update(dt);
