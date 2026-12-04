@@ -58,6 +58,7 @@ public class Robot extends LoggedRobot {
     // Instantiate our RobotContainer.  This will perform all our button bindings, and put our
     // autonomous chooser on the dashboard.
     m_robotContainer = new RobotContainer();
+    Scheduler.getDefault().addPeriodic(m_robotContainer::runSubsystemPeriodics);;
   }
 
   /**
@@ -70,10 +71,7 @@ public class Robot extends LoggedRobot {
   @Override
   public void robotPeriodic() {
     // Runs the Scheduler. 
-    m_robotContainer.runSubsystemPeriodics();
     Scheduler.getDefault().run();
-    
-    
   }
 
   /** This function is called once each time the robot enters Disabled mode. */
