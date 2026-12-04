@@ -3,7 +3,8 @@ package org.team9140.frc2026.subsystems.extender;
 import org.wpilib.math.util.Units;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
-import org.wpilib.command3.Trigger;
+
+import java.util.function.BooleanSupplier;
 
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
@@ -18,9 +19,8 @@ public class Extender implements Mechanism {
     private double targetPosition;
 
     @AutoLogOutput
-    public final Trigger atPosition = new Trigger(
-            () -> Util.epsilonEquals(this.getPosition(), this.targetPosition,
-                    Constants.Extender.TOLERANCE));
+    private final BooleanSupplier atPosition = () -> Util.epsilonEquals(this.getPosition(), this.targetPosition,
+                    Constants.Extender.TOLERANCE);
 
     public Extender(ExtenderIO extender) {
         this.extender = extender;
