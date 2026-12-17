@@ -8,12 +8,9 @@ import org.wpilib.opmode.Autonomous;
 
 @Autonomous
 public class ShootPreload extends AutonTemplate {
-    
-    private final Robot robot;
 
     public ShootPreload(Robot robot) {
         super(robot);
-        this.robot = robot;
     }
 
     @Override

@@ -9,9 +9,9 @@ import org.wpilib.opmode.PeriodicOpMode;
 // our opmodes would extend this class so that it has all the default functionality
 public abstract class AutonTemplate extends PeriodicOpMode {
     
-    private final Robot robot;
+    public final Robot robot;
+    public final Trigger readyToShoot;
     private final Command autonCommand;
-    private final Trigger readyToShoot;
 
     public AutonTemplate(Robot robot) {
         this.robot = robot;
